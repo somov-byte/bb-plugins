@@ -5,15 +5,15 @@
 
 ## Плагины
 
-- [Размер текста](plugins/comfortable-type/README.md) (`comfortable-type`) —
+- [Text Size · Размер текста](plugins/comfortable-type/README.md) (`comfortable-type`) —
   отдельные размеры списка чатов, сообщений и кода, ширина переписки и три пресета.
-  Первый релиз в маркетплейсе готовится.
+  [Страница в маркетплейсе BB](https://getbb.app/marketplace/comfortable-type).
 
 Индекс коллекции: [.bb/plugins.json](.bb/plugins.json).
 
 ## Установка
 
-После отправки исходников на GitHub установить выбранный плагин можно командой:
+Установить выбранный плагин из ветки `main` можно командой:
 
 ```sh
 bb plugin install git:https://github.com/somov-byte/bb-plugins.git@main --plugin comfortable-type

@@ -1,9 +1,20 @@
 ---
 name: comfortable-type
-description: "Настроить размеры списка чатов, сообщений и кода в BB через локальный плагин Размер текста."
+description: "Adjust chat list, message and code sizes, chat width and panel language in BB. Настроить размер текста, ширину чата и язык панели."
 ---
 
-# Размер текста
+# Text Size · Размер текста
+
+Open **Text Size** at the bottom of the sidebar or in plugin settings.
+Choose English, Русский or Auto at the top right. Auto selects Russian for
+Russian browser locales and English otherwise. **Code and spacing** contains
+the advanced sliders. **Compact**, **Balanced** and **Reading** are the presets.
+Reset and presets preserve the chosen language. Settings are local to the
+device and BB origin. There is no CLI or RPC for these settings.
+
+Язык панели выбирается справа вверху. В режиме «Авто» для браузера с русским
+языком включается русский, для остальных — английский. Смена языка сохраняет
+размеры, а сброс размеров и выбор пресета сохраняют язык.
 
 Плагин добавляет кнопку «Размер текста» внизу боковой панели BB и раздел в
 настройках плагина. Прямая страница: `/plugins/comfortable-type/sizes`.

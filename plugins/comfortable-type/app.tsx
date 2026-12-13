@@ -2,6 +2,7 @@ import { useId, useSyncExternalStore, type CSSProperties } from "react";
 import { definePluginApp } from "@get-bb/plugin-sdk/app";
 import { controls, presets, STORAGE_KEY, type ControlKey } from "./preferences";
 import { createPreferenceStore } from "./store";
+import { messages, resolveLanguage } from "./i18n";
 import { renderTheme } from "./theme";
 import { SettingsList } from "./components/ui/settings-section";
 import "./app.css";
@@ -21,63 +22,90 @@ function getStore() {
   });
 }
 
-function Controls() {
+function watchLanguage(notify: () => void) {
+  window.addEventListener("languagechange", notify);
+  return () => window.removeEventListener("languagechange", notify);
+}
+
+function Controls({ dismiss, inSettings = false }: { dismiss?: () => void; inSettings?: boolean }) {
   const prefix = useId();
   const current = getStore();
   const { settings, error } = useSyncExternalStore(current.subscribe, current.getSnapshot);
+  const locale = useSyncExternalStore(watchLanguage, () => navigator.language);
+  const lang = resolveLanguage(settings.language, locale);
+  const t = messages[lang];
   const change = (key: ControlKey, value: number) => current.update({ [key]: value });
   const activePreset = settings.enabled ? presets.find(preset => controls.every(control => settings[control.key] === preset.settings[control.key])) : undefined;
   const renderSlider = (control: (typeof controls)[number]) => {
     const id = `${prefix}-${control.key}`;
     const value = settings[control.key];
-    const shown = `${value.toLocaleString("ru-RU", { maximumFractionDigits: 2 })}${control.unit ? ` ${control.unit}` : ""}`;
+    const shown = `${value.toLocaleString(lang, { maximumFractionDigits: 2 })}${control.unit ? ` ${control.unit}` : ""}`;
     const progress = `${(value - control.min) / (control.max - control.min) * 100}%`;
     return <div className="ct-control" key={control.key}>
-      <div className="ct-label-row"><label htmlFor={id}>{control.label}</label><output htmlFor={id}>{shown}</output></div>
+      <div className="ct-label-row"><label htmlFor={id}>{t.labels[control.key]}</label><output htmlFor={id}>{shown}</output></div>
       <input id={id} type="range" min={control.min} max={control.max} step={control.step} value={value}
         style={{ "--ct-progress": progress } as CSSProperties}
         aria-valuetext={shown} disabled={!settings.enabled}
         onChange={event => change(control.key, event.currentTarget.valueAsNumber)} />
     </div>;
   };
-  return <div className="ct-controls">
-    <label className="ct-enable">
-      <input type="checkbox" checked={settings.enabled} onChange={event => current.update({ enabled: event.target.checked })} />
-      Применять размеры
-    </label>
+  const panel = <div className="ct-controls" lang={lang} translate="no">
+    <div className="ct-toolbar">
+      <label className="ct-enable">
+        <input type="checkbox" checked={settings.enabled} onChange={event => current.update({ enabled: event.target.checked })} />
+        {t.enable}
+      </label>
+      <select className="ct-language" aria-label={t.language} title={t.language} value={settings.language}
+        onChange={event => {
+          const value = event.currentTarget.value;
+          if (value === "auto" || value === "ru" || value === "en") current.update({ language: value });
+        }}>
+        <option value="auto">{t.auto} · {lang.toUpperCase()}</option>
+        <option value="en" lang="en">English</option>
+        <option value="ru" lang="ru">Русский</option>
+      </select>
+    </div>
     <div className="ct-sliders" aria-disabled={!settings.enabled}>
       {controls.filter(control => control.group === "main").map(renderSlider)}
     </div>
     <details className="ct-advanced">
-      <summary>Код и интервалы</summary>
+      <summary>{t.advanced}</summary>
       <div className="ct-sliders" aria-disabled={!settings.enabled}>{controls.filter(control => control.group === "advanced").map(renderSlider)}</div>
     </details>
-    {error && <p className="ct-error" role="alert">{error}</p>}
-    <section className="ct-presets" aria-label="Быстрые пресеты">
-      <div className="ct-presets-heading"><span>Быстрый выбор</span><span className="ct-preset-status">{settings.enabled ? activePreset?.name ?? "Свои настройки" : "Выключено"}</span></div>
+    {error && <p className="ct-error" role="alert">{t[error]}</p>}
+    <section className="ct-presets" aria-label={t.presetsTitle}>
+      <div className="ct-presets-heading"><span>{t.presetsTitle}</span><span className="ct-preset-status">{!settings.enabled ? t.off : activePreset ? t.presets[activePreset.id].name : t.custom}</span></div>
       <div className="ct-preset-grid">
-        {presets.map(preset => <button key={preset.id} type="button" className="ct-preset"
-          aria-label={preset.name} title={preset.description} aria-pressed={activePreset?.id === preset.id}
-          aria-describedby={`${prefix}-${preset.id}-description`}
-          onClick={() => current.update(preset.settings)}>
-          <span className="ct-preset-sample" aria-hidden="true" style={{ fontSize: preset.settings.chatSize }}>Аа</span>
-          <span className="ct-preset-name">{preset.name}</span>
-          <span className="ct-preset-description" id={`${prefix}-${preset.id}-description`}>{preset.description}</span>
-        </button>)}
+        {presets.map(preset => {
+          const { name, description } = t.presets[preset.id];
+          return <button key={preset.id} type="button" className="ct-preset"
+            aria-label={name} title={description} aria-pressed={activePreset?.id === preset.id}
+            aria-describedby={`${prefix}-${preset.id}-description`}
+            onClick={() => current.update(preset.settings)}>
+            <span className="ct-preset-sample" aria-hidden="true" style={{ fontSize: preset.settings.chatSize }}>Aa</span>
+            <span className="ct-preset-name">{name}</span>
+            <span className="ct-preset-description" id={`${prefix}-${preset.id}-description`}>{description}</span>
+          </button>;
+        })}
       </div>
     </section>
     <div className="ct-bottom">
-      <span className="ct-hint">{error ? "Только в этом окне" : "Сохранено на устройстве"}</span>
-      <button type="button" className="ct-button" onClick={() => current.reset()}>Сбросить</button>
+      <span className="ct-hint">{error ? t.temporary : t.saved}</span>
+      <button type="button" className="ct-button" onClick={() => current.reset()}>{t.reset}</button>
     </div>
   </div>;
+  if (dismiss) return <section className="ct-popover" lang={lang} translate="no" aria-label={t.title}>
+    <div className="ct-heading"><strong>{t.title}</strong><button type="button" className="ct-close" aria-label={t.close} onClick={dismiss}>×</button></div>
+    {panel}
+  </section>;
+  if (inSettings) return <div lang={lang} translate="no">
+    <SettingsList title={t.title} description={t.description}><div role="listitem">{panel}</div></SettingsList>
+  </div>;
+  return panel;
 }
 
 function FooterControls({ dismiss }: { dismiss: () => void }) {
-  return <section className="ct-popover" aria-label="Размер текста">
-    <div className="ct-heading"><strong>Размер текста</strong><button type="button" className="ct-close" aria-label="Закрыть настройки размеров" onClick={dismiss}>×</button></div>
-    <Controls />
-  </section>;
+  return <Controls dismiss={dismiss} />;
 }
 
 function SizesPage() {
@@ -85,7 +113,7 @@ function SizesPage() {
 }
 
 function SettingsControls() {
-  return <SettingsList><div role="listitem"><Controls /></div></SettingsList>;
+  return <Controls inSettings />;
 }
 
 export default definePluginApp(app => {
@@ -111,7 +139,9 @@ export default definePluginApp(app => {
       return cleanup;
     },
   });
-  app.experimental_sidebarFooter.register({ id: "text-sizes", kind: "disclosure", label: "Размер текста", icon: "SlidersHorizontal", component: FooterControls });
-  app.slots.settingsSection({ id: "sizes", title: "Размер текста", description: "Изменения видны сразу в списке чатов и переписке.", component: SettingsControls });
-  app.slots.navPanel({ id: "sizes", path: "sizes", title: "Размер текста", icon: "SlidersHorizontal", experimental_hideFromNavigation: true, component: SizesPage });
+  // BB registers these host labels once, before the user can switch languages.
+  const title = `${messages.en.title} · ${messages.ru.title}`;
+  app.experimental_sidebarFooter.register({ id: "text-sizes", kind: "disclosure", label: title, icon: "SlidersHorizontal", component: FooterControls });
+  app.slots.settingsSection({ id: "sizes", component: SettingsControls });
+  app.slots.navPanel({ id: "sizes", path: "sizes", title, icon: "SlidersHorizontal", experimental_hideFromNavigation: true, component: SizesPage });
 });

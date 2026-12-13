@@ -1,4 +1,21 @@
-# Размер текста для BB
+# Text Size · Размер текста
+
+Open **Text Size** at the bottom of the BB sidebar or in the plugin settings.
+Adjust the chat list, messages and input, or chat width. Expand **Code and spacing**
+for code size, row height and line spacing. **Compact**, **Balanced** and
+**Reading** apply all six values at once.
+
+The menu at the top right lets you choose **English**, **Русский** or **Auto**.
+Auto uses Russian for Russian browser locales and English otherwise.
+Your choice is saved on this device for the current BB address. Resetting sizes
+or picking a preset keeps your language. No account or external service is needed.
+Requires BB 0.52 or later and Plugin SDK 0.6.255 or later.
+
+## Настройки
+
+В правом верхнем углу панели выберите **Русский**, **English** или **Авто**.
+Для браузера с русским языком в режиме «Авто» включается русский, для остальных
+языков — английский. Выбор сохраняется при сбросе размеров и смене пресета.
 
 Шесть ползунков с немедленным применением: шрифт списка чатов, шрифт сообщений и
 поля ввода, код, высота строк списка, межстрочный интервал и ширина чата.
@@ -32,8 +49,8 @@
 ## Разработка
 
 Установить зависимости: `npm install --include=dev`.
-Проверки: `npm run typecheck`, `npm test`.
-Сборка: `bb plugin build .`.
+Проверить типы командой `npm run typecheck`, затем собрать плагин командой
+`bb plugin build .` и запустить `npm test`. Тесты загружают собранный интерфейс.
 Установка в BB: `bb plugin install . --yes`.
 
 Тесты используют официальный frontend-harness SDK, jsdom и сборщик из

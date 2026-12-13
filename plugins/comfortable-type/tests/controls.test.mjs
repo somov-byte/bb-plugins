@@ -11,7 +11,7 @@ const plugins = join(homedir(), ".bb", "plugins");
 const toolchain = readdirSync(plugins).filter(name => name.startsWith("toolchain-")).sort().at(-1);
 const buildTools = createRequire(join(plugins, toolchain, "package.json"));
 await buildTools("esbuild").build({
-  entryPoints: ["app.tsx", "preferences.ts", "store.ts", "theme.ts"],
+  entryPoints: ["app.tsx", "preferences.ts", "store.ts", "theme.ts", "i18n.ts"],
   outdir: ".test-build", bundle: true, format: "esm", platform: "node", jsx: "automatic",
   external: ["react", "react/jsx-runtime", "@get-bb/plugin-sdk/app"],
   loader: { ".css": "empty" },
@@ -20,6 +20,30 @@ await buildTools("esbuild").build({
 const { defaults, controls, presets, decode, encode, normalize, STORAGE_KEY } = await import("../.test-build/preferences.js");
 const { createPreferenceStore } = await import("../.test-build/store.js");
 const { renderTheme } = await import("../.test-build/theme.js");
+const { messages, resolveLanguage } = await import("../.test-build/i18n.js");
+
+test("language selection, legacy profiles, and size-only reset", () => {
+  assert.equal(resolveLanguage("auto", "ru-RU"), "ru");
+  assert.equal(resolveLanguage("auto", "ru"), "ru");
+  assert.equal(resolveLanguage("auto", "fr-FR"), "en");
+  assert.equal(resolveLanguage("ru", "en-US"), "ru");
+  assert.equal(resolveLanguage("en", "ru-RU"), "en");
+  assert.equal(normalize({ language: "invalid" }).language, "auto");
+  let saved = '{"version":1,"settings":{"chatWidth":1320,"chatSize":23}}';
+  const adapter = { read: () => saved, write: value => { saved = value; }, listen: () => () => {} };
+  const store = createPreferenceStore(adapter);
+  const before = store.getSnapshot().settings;
+  assert.equal(before.language, "auto");
+  store.update({ language: "en" });
+  assert.equal(renderTheme(store.getSnapshot().settings), renderTheme(before));
+  assert.deepEqual(createPreferenceStore(adapter).getSnapshot().settings, { ...before, language: "en" });
+  for (const preset of presets) {
+    store.update(preset.settings);
+    assert.deepEqual(decode(saved), { ...preset.settings, language: "en" });
+  }
+  store.reset();
+  assert.deepEqual(decode(saved), { ...defaults, language: "en" });
+});
 
 test("invalid saved values are bounded before CSS interpolation", () => {
   assert.deepEqual(decode("{broken"), defaults);
@@ -60,9 +84,10 @@ test("persistence, external updates, failed storage, and subscription cleanup", 
   off1(); assert.equal(stopCount, 0);
   off2(); assert.equal(stopCount, 1);
   const blocked = createPreferenceStore({ read() { throw Error("blocked"); }, write() { throw Error("quota"); }, listen: () => () => {} });
+  assert.equal(blocked.getSnapshot().error, "readError");
   blocked.update({ chatSize: 26 });
   assert.equal(blocked.getSnapshot().settings.chatSize, 26);
-  assert.match(blocked.getSnapshot().error, /сохранить/);
+  assert.equal(blocked.getSnapshot().error, "writeError");
 });
 
 test("real SDK frontend: slider endpoints, presets, storage, toggle, reset and dispose", async () => {
@@ -77,7 +102,8 @@ test("real SDK frontend: slider endpoints, presets, storage, toggle, reset and d
   const app = await loadPluginApp(() => import("../dist/app.js"));
   const footer = app.experimentalSidebarFooterItems[0];
   assert.equal(footer.kind, "disclosure");
-  assert.equal(footer.label, "Размер текста");
+  assert.equal(footer.label, "Text Size · Размер текста");
+  Object.defineProperty(navigator, "language", { configurable: true, value: "ru-RU" });
   const mounted = await mountPluginContentScripts(app, { pluginId: "comfortable-type", generation: 1 });
   const slot = renderSlot(footer, { dismiss() {} });
   try {
@@ -89,7 +115,7 @@ test("real SDK frontend: slider endpoints, presets, storage, toggle, reset and d
     assert.equal(slot.container.querySelector("details").open, true);
     assert.equal(slot.getAllByRole("slider").length, 6);
     assert.equal(slot.getByRole("button", { name: "Баланс" }).getAttribute("aria-pressed"), "true");
-    assert.equal(slot.getByRole("region", { name: "Быстрые пресеты" }).querySelectorAll("button").length, 3);
+    assert.equal(slot.getByRole("region", { name: "Быстрый выбор" }).querySelectorAll("button").length, 3);
     const style = () => document.querySelector("style[data-comfortable-type]");
     assert.ok(style());
     const widthRule = [...style().sheet.cssRules].find(rule => rule.selectorText?.includes('[class~="max-w-[760px]"]'));
@@ -105,7 +131,7 @@ test("real SDK frontend: slider endpoints, presets, storage, toggle, reset and d
     assert.ok(document.querySelector("[data-test-scroll-content]").matches(reserveRule.selectorText));
     document.querySelector("[data-thread-context-card]").hidden = true;
     for (const control of controls) {
-      const input = slot.getByRole("slider", { name: control.label });
+      const input = slot.getByRole("slider", { name: messages.ru.labels[control.key] });
       for (const value of [control.min, control.max]) {
         fireEvent.change(input, { target: { value: String(value) } });
         assert.equal(decode(localStorage.getItem(STORAGE_KEY))[control.key], value);
@@ -120,14 +146,15 @@ test("real SDK frontend: slider endpoints, presets, storage, toggle, reset and d
     for (const preset of presets) {
       // Selecting a preset is also an explicit request to enable sizing.
       fireEvent.click(slot.getByRole("checkbox"));
-      assert.equal(slot.getByRole("button", { name: preset.name }).getAttribute("aria-pressed"), "false");
-      fireEvent.click(slot.getByRole("button", { name: preset.name }));
-      assert.deepEqual(decode(localStorage.getItem(STORAGE_KEY)), preset.settings);
+      const name = messages.ru.presets[preset.id].name;
+      assert.equal(slot.getByRole("button", { name }).getAttribute("aria-pressed"), "false");
+      fireEvent.click(slot.getByRole("button", { name }));
+      assert.deepEqual(decode(localStorage.getItem(STORAGE_KEY)), { ...preset.settings, language: "auto" });
       assert.equal(slot.getByRole("checkbox").checked, true);
       assert.equal(slot.getAllByRole("button", { pressed: true }).length, 1);
-      assert.equal(slot.getByRole("button", { name: preset.name }).getAttribute("aria-pressed"), "true");
+      assert.equal(slot.getByRole("button", { name }).getAttribute("aria-pressed"), "true");
       for (const control of controls) {
-        assert.equal(Number(slot.getByRole("slider", { name: control.label }).value), preset.settings[control.key]);
+        assert.equal(Number(slot.getByRole("slider", { name: messages.ru.labels[control.key] }).value), preset.settings[control.key]);
         assert.ok(style().textContent.includes(`${control.css}: ${preset.settings[control.key]}${control.unit} !important`));
       }
     }
@@ -142,6 +169,32 @@ test("real SDK frontend: slider endpoints, presets, storage, toggle, reset and d
     await act(async () => window.dispatchEvent(new StorageEvent("storage", { key: STORAGE_KEY, newValue: external })));
     assert.equal(slot.getByRole("slider", { name: "Сообщения и поле ввода" }).value, "22");
     assert.ok(style().textContent.includes("--comfortable-chat-size: 22px !important"));
+    const language = slot.getByRole("combobox", { name: "Язык интерфейса" });
+    const css = style().textContent;
+    fireEvent.change(language, { target: { value: "en" } });
+    assert.equal(style().textContent, css);
+    assert.equal(slot.getByRole("region", { name: "Text Size" }).lang, "en");
+    assert.equal(slot.getByRole("slider", { name: "Messages and input" }).value, "22");
+    assert.equal(slot.getByRole("slider", { name: "Message line spacing" }).getAttribute("aria-valuetext"), "1.6");
+    assert.ok(slot.getByText("Custom"));
+    assert.ok(slot.getByRole("button", { name: "Close text size settings" }));
+    fireEvent.click(slot.getByRole("checkbox", { name: "Apply sizes" }));
+    assert.ok(slot.getByText("Off"));
+    fireEvent.click(slot.getByRole("button", { name: "Reading" }));
+    assert.equal(slot.getByRole("slider", { name: "Chat width" }).value, "960");
+    fireEvent.click(slot.getByRole("button", { name: "Reset" }));
+    assert.equal(language.value, "en");
+    assert.equal(slot.getByRole("button", { name: "Balanced" }).getAttribute("aria-pressed"), "true");
+    assert.equal(decode(localStorage.getItem(STORAGE_KEY)).language, "en");
+    fireEvent.change(language, { target: { value: "auto" } });
+    assert.equal(slot.getByRole("slider", { name: "Межстрочный интервал сообщений" }).getAttribute("aria-valuetext"), "1,6");
+    Object.defineProperty(navigator, "language", { configurable: true, value: "en-US" });
+    await act(async () => window.dispatchEvent(new Event("languagechange")));
+    assert.ok(slot.getByRole("combobox", { name: "Interface language" }));
+    const updated = encode({ ...defaults, language: "ru" });
+    localStorage.setItem(STORAGE_KEY, updated);
+    await act(async () => window.dispatchEvent(new StorageEvent("storage", { key: STORAGE_KEY, newValue: updated })));
+    assert.equal(slot.getByRole("combobox", { name: "Язык интерфейса" }).value, "ru");
   } finally {
     slot.lifecycle.unmount();
     await mounted.lifecycle.dispose();
