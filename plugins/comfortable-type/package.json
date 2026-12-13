@@ -1,0 +1,78 @@
+{
+  "name": "bb-plugin-comfortable-type",
+  "version": "0.2.0",
+  "type": "module",
+  "keywords": [
+    "bb-plugin",
+    "typography",
+    "font-size",
+    "chat-width",
+    "sidebar",
+    "presets"
+  ],
+  "engines": {
+    "bb": ">=0.52",
+    "bbPluginSdk": ">=0.6.255"
+  },
+  "bb": {
+    "name": "\u0420\u0430\u0437\u043c\u0435\u0440 \u0442\u0435\u043a\u0441\u0442\u0430",
+    "description": "\u041d\u0430\u0441\u0442\u0440\u043e\u0439\u0442\u0435 \u0440\u0430\u0437\u043c\u0435\u0440 \u0442\u0435\u043a\u0441\u0442\u0430 \u0432 \u0441\u043f\u0438\u0441\u043a\u0435 \u0447\u0430\u0442\u043e\u0432, \u0441\u043e\u043e\u0431\u0449\u0435\u043d\u0438\u044f\u0445 \u0438 \u043a\u043e\u0434\u0435 \u043e\u0442\u0434\u0435\u043b\u044c\u043d\u043e, \u0440\u0430\u0441\u0448\u0438\u0440\u044c\u0442\u0435 \u043f\u0435\u0440\u0435\u043f\u0438\u0441\u043a\u0443 \u0438 \u0432\u044b\u0431\u0438\u0440\u0430\u0439\u0442\u0435 \u043e\u0434\u0438\u043d \u0438\u0437 \u0442\u0440\u0451\u0445 \u043f\u0440\u0435\u0441\u0435\u0442\u043e\u0432.",
+    "branding": {
+      "icon": "SlidersHorizontal"
+    },
+    "server": "./server.ts",
+    "app": "./app.tsx",
+    "skills": [
+      "skills"
+    ]
+  },
+  "bbMarketplace": {
+    "category": "themes-and-appearance"
+  },
+  "devDependencies": {
+    "@get-bb/plugin-sdk": "0.6.255",
+    "@testing-library/react": "^16.3.3",
+    "@types/node": "^22.0.0",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "jsdom": "^26.0.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "typescript": "^5.7.0"
+  },
+  "scripts": {
+    "build": "bb plugin build",
+    "typecheck": "tsc --noEmit",
+    "test": "node --test tests/*.test.mjs"
+  },
+  "license": "MIT",
+  "author": {
+    "name": "somov-byte",
+    "url": "https://github.com/somov-byte"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/somov-byte/bb-plugins.git",
+    "directory": "plugins/comfortable-type"
+  },
+  "homepage": "https://github.com/somov-byte/bb-plugins/tree/main/plugins/comfortable-type#readme",
+  "bugs": {
+    "url": "https://github.com/somov-byte/bb-plugins/issues"
+  },
+  "files": [
+    "dist",
+    "app.tsx",
+    "app.css",
+    "server.ts",
+    "preferences.ts",
+    "store.ts",
+    "theme.ts",
+    "components/ui/settings-section.tsx",
+    "skills",
+    "README.md",
+    "PLUGIN_OVERVIEW.md",
+    "LICENSE",
+    "tsconfig.json",
+    "THIRD_PARTY_NOTICES.md"
+  ]
+}
