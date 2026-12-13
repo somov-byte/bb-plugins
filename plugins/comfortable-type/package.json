@@ -27,7 +27,11 @@
     ]
   },
   "bbMarketplace": {
-    "category": "themes-and-appearance"
+    "category": "themes-and-appearance",
+    "screenshots": [
+      "./screenshots/overview.png",
+      "./screenshots/advanced.png"
+    ]
   },
   "devDependencies": {
     "@get-bb/plugin-sdk": "0.6.255",
@@ -73,6 +77,7 @@
     "PLUGIN_OVERVIEW.md",
     "LICENSE",
     "tsconfig.json",
-    "THIRD_PARTY_NOTICES.md"
+    "THIRD_PARTY_NOTICES.md",
+    "screenshots"
   ]
 }

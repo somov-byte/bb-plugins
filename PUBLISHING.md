@@ -6,10 +6,12 @@ GitHub: `somov-byte/bb-plugins`. Репозиторий публичный, но
 ## Первый плагин
 
 `plugins/comfortable-type`, пакет `bb-plugin-comfortable-type`, версия `0.2.0`.
-Первый тег: `comfortable-type/v0.2.0`. Перед релизом нужен скриншот актуального
-интерфейса без рабочих чатов: PNG/JPEG/WebP, от 1200 px, до 2 МБ.
+Первый тег: `comfortable-type/v0.2.0`. Два снимка актуального интерфейса уже
+подготовлены в `plugins/comfortable-type/screenshots/`: `overview.png` и
+`advanced.png`. Они получены из встроенного браузера BB с масштабом 2×,
+без рабочих чатов и данных аккаунта. Пути указаны в `bbMarketplace.screenshots`.
 
-После добавления снимка в `bbMarketplace.screenshots` выполнить в папке плагина:
+Перед выпуском выполнить в папке плагина:
 
 ```sh
 npm run typecheck
