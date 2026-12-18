@@ -5,6 +5,8 @@
 
 ## Плагины
 
+- [Quota Board · Лимиты аккаунтов](plugins/quota-board/README.md) (`quota-board`) —
+  остатки лимитов Claude Code и Codex по аккаунтам, время до сброса и выбор Account Pooler.
 - [Text Size · Размер текста](plugins/comfortable-type/README.md) (`comfortable-type`) —
   отдельные размеры списка чатов, сообщений и кода, ширина переписки и три пресета.
   [Страница в маркетплейсе BB](https://getbb.app/marketplace/comfortable-type).

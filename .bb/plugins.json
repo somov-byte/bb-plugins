@@ -6,6 +6,10 @@
     {
       "name": "comfortable-type",
       "source": "./plugins/comfortable-type"
+    },
+    {
+      "name": "quota-board",
+      "source": "./plugins/quota-board"
     }
   ]
 }
