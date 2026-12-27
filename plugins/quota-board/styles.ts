@@ -53,5 +53,6 @@ export const styles = `
 .quotaBoard .window time {text-align:right;white-space:nowrap}
 .quotaBoard .message {padding:8px 12px;overflow-wrap:anywhere}
 .quotaBoard .warn {color:light-dark(#ae4915,#ffab69)}
+.quotaBoard .dropped {color:light-dark(#c0262d,#ff8a8f);font-weight:600}
 .quotaBoard svg {flex:none}
 `;

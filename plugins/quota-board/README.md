@@ -9,12 +9,13 @@ Compare Claude Code and Codex accounts in one resizable panel. Open **Quota Boar
 - Bars show the **remaining** percentage. The time on the right counts down to the reset. A dash means the value is unavailable.
 - Green means more than 50% remains, yellow means 21–50%, and red means 20% or less. In plugin settings you can switch to forecast colors or show an estimated run-out time. Both use past usage and can change.
 - **Pool pick** marks active accounts for new chats when routing is enabled. An existing chat may use a different account. Quota Board does not switch accounts.
+- **⚠ with a number** on the Pool tab counts accounts whose sign-in was revoked or expired. Such an account is marked in red. Sign in to it again in Account Pooler. An exhausted limit is not counted: the account returns after the reset.
 - Click a provider to collapse its group. You can also sort by login or keep BB’s order. Drag the top right corner for more columns. Use **A−** and **A+** for text size or click the number to reset it.
 - The panel uses Russian when the browser language is Russian and English otherwise.
 
 ## Как пользоваться
 
-Откройте **Quota Board** внизу боковой панели BB. Выберите компьютер или вкладку «Пул», если включён Account Pooler. Рядом с логином видны остатки лимитов за пять часов и неделю, справа — время до сброса. Метка «Выбран пулом» относится к новым чатам.
+Откройте **Quota Board** внизу боковой панели BB. Выберите компьютер или вкладку «Пул», если включён Account Pooler. Рядом с логином видны остатки лимитов за пять часов и неделю, справа — время до сброса. Метка «Выбран пулом» относится к новым чатам. Значок ⚠ с числом на вкладке «Пул» показывает, сколько аккаунтов выпало: вход отозван или истёк. Такой аккаунт помечен красным, в него нужно войти заново в настройках пула. Исчерпанный лимит сюда не входит.
 
 Нажмите на название провайдера, чтобы свернуть группу. Внизу можно изменить сортировку и размер шрифта. Потяните за правый верхний угол, чтобы расширить карточку. По умолчанию цвет полосы зависит от остатка. В настройках плагина можно включить окраску по прогнозу и предполагаемое время исчерпания лимита.
 

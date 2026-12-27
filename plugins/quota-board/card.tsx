@@ -185,6 +185,11 @@ export function Card({
   const s: Strings = { ...STRINGS[lang], percentMode: "left" };
   const grouped = cfg.order === "groups";
   const selected = new Set(tab?.pool && !error ? data?.selected : []);
+  const dropped = new Set(error ? [] : (data?.dropped ?? []));
+  const droppedHint = t(
+    "Sign-in was revoked or expired. Sign in to this account again in Account Pooler.",
+    "Вход отозван или истёк. Войдите в этот аккаунт заново в настройках пула.",
+  );
   const choiceHint = t(
     "The pool selects this account for new chats. Existing chats may use other accounts.",
     "Пул выбирает этот аккаунт для новых чатов. Открытые чаты могут работать через другие аккаунты.",
@@ -272,6 +277,11 @@ export function Card({
           {view.groups.map((g) => (
             <button key={g.hostId} aria-pressed={g === tab} onClick={() => pick(g.hostId)}>
               {g.pool ? s.poolTab : g.hostName} <span className="sub">{g.providers.length}</span>
+              {g.pool && dropped.size > 0 && (
+                <span className="dropped" title={droppedHint}>
+                  {" "}⚠ {dropped.size}
+                </span>
+              )}
             </button>
           ))}
         </div>
@@ -289,6 +299,12 @@ export function Card({
               "Machine unavailable. Showing the last reading.",
               "Компьютер недоступен. Показаны последние данные.",
             )}
+          </div>
+        )}
+        {tab?.pool && dropped.size > 0 && (
+          <div className="message dropped" title={droppedHint}>
+            ⚠ {t("Dropped from the pool", "Выпали из пула")}: {dropped.size}.{" "}
+            {t("A new sign-in is needed.", "Нужен повторный вход.")}
           </div>
         )}
         {tab?.pool && data?.snapshot.pool?.pollError && (
@@ -362,7 +378,11 @@ export function Card({
                             )}
                             <span>{badge}</span>
                           </div>
-                          {stale !== null ? (
+                          {dropped.has(id) ? (
+                            <div className="dropped" title={droppedHint}>
+                              ⚠ {t("Signed out, sign in again", "Вход слетел, нужен повторный вход")}
+                            </div>
+                          ) : stale !== null ? (
                             <div className="warn">
                               {t("Last reading", "Последние данные от")} {formatClock(s, stale, now)}
                             </div>

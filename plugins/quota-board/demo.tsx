@@ -76,6 +76,7 @@ async function demo(): Promise<Data> {
   return {
     names,
     selected: ["pool:7", "pool:5"],
+    dropped: typeof location !== "undefined" && location.hash === "#dropped" ? ["pool:3"] : [],
     snapshot: {
       polledAt: now,
       pollError: null,

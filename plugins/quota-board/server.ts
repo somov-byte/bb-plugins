@@ -31,12 +31,15 @@ const statusSchema = z.object({
       provider: z.string(),
       active: z.boolean(),
       enabled: z.boolean(),
+      // "error" means the sign-in was revoked or expired and needs a new login.
+      status: z.string().catch(""),
       limitWindows: lastWindows.catch([]),
     }),
   ),
 });
 const card = z.object({
   selected: z.array(z.string()).nullable(),
+  dropped: z.array(z.string()).catch([]),
   snapshot: snapshotSchema,
   names: z.record(z.string(), z.string()),
 });
@@ -87,6 +90,7 @@ export function createReader(bb: BbPluginApi) {
 
 async function decorate(bb: BbPluginApi, snapshot: Data["snapshot"], signal?: AbortSignal): Promise<Data> {
   const names: Record<string, string> = {};
+  const dropped: string[] = [];
   const pool = snapshot.pool;
   // Resolve labels only in memory. Never send raw pool ids or account keys.
   async function poolNames() {
@@ -121,6 +125,7 @@ async function decorate(bb: BbPluginApi, snapshot: Data["snapshot"], signal?: Ab
       const providerId = a.provider === "claude" ? "claude-code" : "codex";
       const row = pool.accounts.find((p) => p.accountId === id && p.providerId === providerId);
       if (!row) return [];
+      if (a.enabled && a.status === "error") dropped.push("pool:" + id);
       // On a cold start our own history may be empty. Use dated observations
       // from the pool, retaining the failed status and never forecasting from them.
       if (row.status !== "ok" && !row.windows.length) {
@@ -175,6 +180,7 @@ async function decorate(bb: BbPluginApi, snapshot: Data["snapshot"], signal?: Ab
     snapshot,
     names,
     selected: choice.status === "fulfilled" ? choice.value : null,
+    dropped,
   };
 }
 
